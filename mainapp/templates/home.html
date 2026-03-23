@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  .dash-root { font-family: 'DM Sans', sans-serif; background: #f5f4f0; min-height: 100vh; padding: 40px 24px 80px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .fu { animation: fadeUp 0.5s ease both; }
+
+  /* LAYOUT */
+  .dash-grid { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+  @media (max-width: 768px) { .dash-grid { grid-template-columns: 1fr; } }
+
+  /* HEADER */
+  .dash-header { max-width: 960px; margin: 0 auto 36px; }
+  .brand-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .brand-dot { width: 22px; height: 22px; border-radius: 5px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-name { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: #1a1a1a; }
+  .dash-title { font-family: 'Lora', serif; font-size: 1.85rem; font-weight: 500; color: #1a1a1a; line-height: 1.2; }
+  .dash-title em { font-style: italic; font-weight: 400; color: #6b6860; }
+  .dash-sub { font-size: 12.5px; color: #9a9790; margin-top: 6px; }
+
+  /* CARD BASE */
+  .card { background: #fff; border: 1px solid #e2dfd8; border-radius: 14px; padding: 22px; }
+  .card-sm { background: #fff; border: 1px solid #e2dfd8; border-radius: 14px; padding: 18px; }
+
+  /* SECTION LABEL */
+  .sec-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #b0ada5; font-weight: 500; margin-bottom: 14px; }
+  .sec-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sec-label-row a { font-size: 11px; color: #6b6860; text-decoration: none; border-bottom: 1px solid #d1cfc9; }
+  .sec-label-row a:hover { color: #1a1a1a; }
+
+  /* QUICK ADD FORM */
+  .quick-add { margin-bottom: 24px; }
+  .quick-add input[type="text"] {
+    width: 100%; border: none; outline: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; color: #1a1a1a;
+    placeholder-color: #c8c5bc; padding: 0; margin-bottom: 8px;
+  }
+  .quick-add input[type="text"]::placeholder { color: #c8c5bc; }
+  .quick-add textarea {
+    width: 100%; border: none; outline: none; background: transparent; resize: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6b6860;
+    margin-bottom: 10px; display: block;
+  }
+  .quick-add textarea::placeholder { color: #d1cfc9; }
+  .form-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f0ede8; padding-top: 10px; margin-top: 4px; }
+  .date-input {
+    font-family: 'DM Sans', sans-serif; font-size: 11.5px; color: #9a9790;
+    border: 1px solid #e2dfd8; border-radius: 6px; padding: 4px 8px;
+    outline: none; background: #fafaf9;
+  }
+  .date-input:focus { border-color: #1a1a1a; }
+  .add-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    color: #fafaf9; background: #1a1a1a; border: none; border-radius: 7px;
+    padding: 6px 14px; cursor: pointer; transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .add-btn:hover { background: #333; transform: translateY(-1px); }
+
+  /* TASK LIST */
+  .task-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; transition: background 0.15s;
+    border-bottom: 1px solid #f5f4f0;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { background: #fafaf9; }
+  .task-check {
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #d1cfc9;
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    text-decoration: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .task-check:hover { border-color: #1a1a1a; }
+  .task-check.done { background: #1a1a1a; border-color: #1a1a1a; }
+  .task-check.done svg { display: block; }
+  .task-check svg { display: none; width: 10px; height: 10px; }
+  .task-title { font-size: 14px; color: #1a1a1a; line-height: 1.4; }
+  .task-title.done { text-decoration: line-through; color: #c8c5bc; }
+  .task-desc { font-size: 12px; color: #a8a49e; margin-top: 1px; }
+
+  .empty-hint { font-size: 12.5px; color: #c8c5bc; padding: 10px 0; font-style: italic; }
+
+  .weekly-link { font-size: 11px; color: #6b6860; text-decoration: none; border-bottom: 1px solid #d1cfc9; margin-top: 14px; display: inline-block; }
+  .weekly-link:hover { color: #1a1a1a; }
+
+  /* HABITS */
+  .habit-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid #f0ede8;
+  }
+  .habit-item:last-of-type { border-bottom: none; }
+  .habit-name { font-size: 13.5px; color: #1a1a1a; }
+  .habit-name.done { text-decoration: line-through; color: #c8c5bc; }
+  .habit-streak { font-size: 10.5px; color: #b0ada5; margin-top: 1px; }
+  .habit-check {
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #d1cfc9;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    font-size: 10px; color: #fff; transition: border-color 0.15s, background 0.15s;
+  }
+  .habit-check:hover { border-color: #1a1a1a; }
+  .habit-check.done { background: #1a1a1a; border-color: #1a1a1a; }
+
+  /* CALENDAR */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal-dow { font-size: 9.5px; color: #c8c5bc; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 0 6px; }
+  .cal-day {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    height: 28px; border-radius: 6px; font-size: 12px; color: #6b6860;
+    text-decoration: none; transition: background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .cal-day:hover { background: #f0ede8; color: #1a1a1a; }
+  .cal-day.today { background: #1a1a1a; color: #f5f4f0; font-weight: 500; }
+  .cal-day.today:hover { background: #333; }
+  .cal-dot { width: 3px; height: 3px; border-radius: 50%; background: #b0ada5; margin-top: 1px; }
+  .cal-day.today .cal-dot { background: #f5f4f0; opacity: 0.6; }
+
+  /* JOURNAL */
+  .journal-date { font-size: 10.5px; color: #b0ada5; }
+  .journal-existing {
+    font-size: 13px; color: #6b6860; line-height: 1.6;
+    border-left: 2px solid #e2dfd8; padding-left: 12px; margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .journal-textarea {
+    width: 100%; border: none; outline: none; background: transparent; resize: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; color: #1a1a1a; line-height: 1.6;
+    display: block;
+  }
+  .journal-textarea::placeholder { color: #d1cfc9; }
+  .journal-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f0ede8; padding-top: 10px; margin-top: 8px; }
+  .journal-hint { font-size: 10.5px; color: #c8c5bc; }
+  .save-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 11.5px; font-weight: 500;
+    color: #6b6860; background: #f0ede8; border: none; border-radius: 6px;
+    padding: 5px 12px; cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .save-btn:hover { background: #1a1a1a; color: #f5f4f0; }
+
+  .recent-entries { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0ede8; }
+  .recent-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: #c8c5bc; margin-bottom: 10px; }
+  .recent-item { margin-bottom: 10px; }
+  .recent-date { font-size: 10px; color: #c8c5bc; margin-bottom: 2px; }
+  .recent-text { font-size: 12.5px; color: #9a9790; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* DIVIDER */
+  .inline-divider { height: 1px; background: #f0ede8; margin: 16px 0; }
+</style>
+
+<div class="dash-root">
+
+  <!-- Header -->
+  <div class="dash-header fu" style="animation-delay:0.04s">
+    <div class="brand-row">
+      <div class="brand-dot">
+        <svg width="10" height="10" fill="none" viewBox="0 0 12 12">
+          <circle cx="6" cy="6" r="2.5" fill="#f5f4f0"/>
+          <circle cx="6" cy="6" r="5" stroke="#f5f4f0" stroke-width="1"/>
+        </svg>
+      </div>
+      <span class="brand-name">selfspace</span>
+    </div>
+    <h1 class="dash-title">
+      Welcome back, <em>{{ request.user.username }}</em>
+    </h1>
+    <p class="dash-sub">Here's where you left off.</p>
+  </div>
+
+  <div class="dash-grid">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div>
+        <!-- Quick Add -->
+        <div class="card quick-add fu" style="animation-delay:0.12s">
+            <p class="sec-label">New task</p>
+            <form method="POST" action="{% url 'mainapp:create_task' %}">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="What needs to be done?" autocomplete="off"/>
+            <textarea name="description" placeholder="Add details..." rows="2"></textarea>
+            <div class="form-bottom">
+                <input type="datetime-local" name="due_date" class="date-input"/>
+                <button type="submit" class="add-btn">Add task →</button>
+            </div>
+            </form>
+        </div>
+
+        <!-- Task List -->
+        <div class="card fu" style="animation-delay:0.2s">
+            <div class="sec-label-row">
+            <span class="sec-label" style="margin-bottom:0">Today</span>
+            </div>
+
+            <div>
+            {% for task in tasks %}
+                <div class="task-item">
+                <a href="{% url 'mainapp:complete_task' task.id %}"
+                    class="task-check {% if task.status == 'done' %}done{% endif %}">
+                    <svg viewBox="0 0 10 8" fill="none" stroke="#f5f4f0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1,4 3.5,6.5 9,1"/>
+                    </svg>
+                </a>
+                <div>
+                    <p class="task-title {% if task.status == 'done' %}done{% endif %}">{{ task.title }}</p>
+                    {% if task.description %}
+                    <p class="task-desc">{{ task.description }}</p>
+                    {% endif %}
+                </div>
+                </div>
+            {% empty %}
+                <p class="empty-hint">Nothing due today. You're free.</p>
+            {% endfor %}
+            </div>
+        </div>
+        <div class="card fu mt-5" style="animation-delay:0.2s">
+            <div class="sec-label-row">
+            <span class="sec-label" style="margin-bottom:0">Tommorow</span>
+            </div>
+
+            <div>
+            {% for task in tomorrow_tasks %}
+                <div class="task-item">
+                <div>
+                    <p class="task-title {% if task.status == 'done' %}done{% endif %}">{{ task.title }}</p>
+                    {% if task.description %}
+                    <p class="task-desc">{{ task.description }}</p>
+                    {% endif %}
+                </div>
+                </div>
+            {% empty %}
+                <p class="empty-hint">Nothing due tomorrow. You're free.</p>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT COLUMN ── -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- Habits -->
+      <div class="card-sm fu" style="animation-delay:0.16s">
+        <div class="sec-label-row">
+          <span class="sec-label" style="margin-bottom:0">Habits</span>
+          <a href="{% url 'mainapp:habit_analytics' %}">Analytics →</a>
+        </div>
+
+        {% for item in habits %}
+          <div class="habit-item">
+            <div>
+              <p class="habit-name {% if item.done %}done{% endif %}">{{ item.habit.name }}</p>
+              <p class="habit-streak">{% if item.streak > 0 %}🔥{% endif %} {{ item.streak }} day streak</p>
+            </div>
+            <a href="{% url 'mainapp:log_habit' item.habit.id %}"
+               class="habit-check {% if item.done %}done{% endif %}">
+              {% if item.done %}✓{% endif %}
+            </a>
+          </div>
+        {% empty %}
+          <p class="empty-hint">No habits set up yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Calendar -->
+      <div class="card-sm fu" style="animation-delay:0.22s">
+        <p class="sec-label">Calendar</p>
+        <div class="flex items-center justify-between mb-2 text-sm text-gray-500">
+
+            <a href="?month={{ prev_month }}&year={{ prev_year }}"
+            class="hover:text-black">
+                ←
+            </a>
+
+            <span class="font-medium text-gray-700">
+                {{ month }}/{{ year }}
+            </span>
+
+            <a href="?month={{ next_month }}&year={{ next_year }}"
+            class="hover:text-black">
+                →
+            </a>
+
+        </div>
+        <div class="cal-grid">
+          {% for d in "SMTWTFS" %}
+            <div class="cal-dow">{{ d }}</div>
+          {% endfor %}
+          {% for day in calendar_days %}
+            <a href="{% url 'mainapp:day_view' day.date|date:'Y-m-d' %}"
+               class="cal-day {% if day.date == today %}today{% endif %}">
+              {{ day.day }}
+              {% if day.has_task %}
+                <span class="cal-dot"></span>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Journal -->
+      <div class="card-sm fu" style="animation-delay:0.28s">
+        <div class="sec-label-row">
+          <span class="sec-label" style="margin-bottom:0">Journal</span>
+          <span class="journal-date">{{ today }}</span>
+        </div>
+
+        {% if today_journal %}
+          <div class="journal-existing">{{ today_journal.content }}</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'mainapp:create_journal' %}">
+          {% csrf_token %}
+          <textarea name="content" rows="3" class="journal-textarea"
+            placeholder="{% if today_journal %}Update your thoughts...{% else %}Write something today...{% endif %}">{% if today_journal %}{{ today_journal.content }}{% endif %}</textarea>
+          <div class="journal-bottom">
+            <span class="journal-hint">
+              {% if today_journal %}Editing today's entry{% else %}No entry yet{% endif %}
+            </span>
+            <button type="submit" class="save-btn">Save</button>
+          </div>
+        </form>
+
+        {% if recent_entries %}
+          <div class="recent-entries">
+            <p class="recent-label">Recent</p>
+            {% for entry in recent_entries %}
+              {% if entry.date != today %}
+                <div class="recent-item">
+                  <p class="recent-date">{{ entry.date }}</p>
+                  <p class="recent-text">{{ entry.content }}</p>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+    <!-- end right -->
+
+  </div>
+</div>
+
+{% endblock %}

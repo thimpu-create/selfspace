@@ -1,0 +1,15 @@
+<h2>
+This is the registration page
+</h2>
+
+<form method="post" action="{% url 'mainapp:register_user' %}">
+    {% csrf_token %}
+    <label for="username">Username:</label>
+    <input type="text" id="username" name="username" required><br><br>
+    
+    <label for="password">Password:</label>
+    <input type="password" id="password" name="password" required><br><br>
+    
+    <button type="submit">Register</button>
+    <a href="{% url 'mainapp:login' %}">login</a>
+</form>

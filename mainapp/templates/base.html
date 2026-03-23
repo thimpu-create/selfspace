@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}selfspace{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #f5f4f0; color: #1a1a1a; margin: 0; min-height: 100vh; }
+    .serif { font-family: 'Lora', serif; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 220px; background: #fff;
+      border-right: 1px solid #e2dfd8;
+      display: flex; flex-direction: column;
+      z-index: 40; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 8px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid #f0ede8;
+    }
+    .brand-dot {
+      width: 22px; height: 22px; border-radius: 5px;
+      background: #1a1a1a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: #1a1a1a;
+    }
+
+    .sidebar-nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: #c8c5bc; font-weight: 500; padding: 0 10px; margin: 14px 0 6px;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 8px;
+      font-size: 13.5px; color: #6b6860; text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 1px;
+    }
+    .nav-link:hover { background: #f5f4f0; color: #1a1a1a; }
+    .nav-link.active { background: #f0ede8; color: #1a1a1a; font-weight: 500; }
+    .nav-link svg { flex-shrink: 0; opacity: 0.7; }
+    .nav-link.active svg { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 14px 10px 20px;
+      border-top: 1px solid #f0ede8;
+    }
+    .user-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .user-avatar {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: #1a1a1a; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 500; color: #f5f4f0; flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .user-name { font-size: 12.5px; font-weight: 500; color: #1a1a1a; }
+    .logout-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 10px; border-radius: 8px;
+      font-size: 12.5px; color: #b0ada5; text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .logout-link:hover { background: #fef2f0; color: #c0614a; }
+    .auth-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 8px;
+      font-size: 13px; color: #6b6860; text-decoration: none;
+      transition: background 0.15s, color 0.15s; margin-bottom: 2px;
+    }
+    .auth-link:hover { background: #f5f4f0; color: #1a1a1a; }
+
+    /* ── MOBILE TOPBAR ── */
+    .topbar {
+      display: none; position: fixed; top: 0; left: 0; right: 0; height: 52px;
+      background: #fff; border-bottom: 1px solid #e2dfd8;
+      align-items: center; justify-content: space-between;
+      padding: 0 18px; z-index: 50;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 7px; }
+    .hamburger {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid #e2dfd8;
+      background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .hamburger:hover { background: #f0ede8; }
+    .hamburger-lines { display: flex; flex-direction: column; gap: 4px; }
+    .hamburger-lines span { width: 16px; height: 1.5px; background: #1a1a1a; border-radius: 2px; display: block; }
+
+    /* ── OVERLAY ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,26,26,0.25); z-index: 35;
+      backdrop-filter: blur(2px);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .overlay.visible { opacity: 1; }
+
+    /* ── MAIN ── */
+    .main-content {
+      margin-left: 220px;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .topbar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 12px 0 40px rgba(0,0,0,0.1); }
+      .overlay { display: block; pointer-events: none; }
+      .overlay.visible { pointer-events: all; }
+      .main-content { margin-left: 0; padding-top: 52px; }
+    }
+
+    /* ── FLASH MESSAGES ── */
+    .flash-wrap { padding: 16px 24px 0; }
+    .flash {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px;
+      margin-bottom: 8px; border: 1px solid;
+    }
+    .flash.success { background: #f0f7ec; border-color: #c5ddb8; color: #3a6e25; }
+    .flash.error   { background: #fef2f0; border-color: #f0c5bc; color: #a03825; }
+    .flash.info    { background: #f0f4fe; border-color: #c0ccf4; color: #2a3e9a; }
+    .flash.warning { background: #fffbec; border-color: #f0dea0; color: #8a6a10; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Mobile overlay -->
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-dot">
+        <svg width="10" height="10" fill="none" viewBox="0 0 12 12">
+          <circle cx="6" cy="6" r="2.5" fill="#f5f4f0"/>
+          <circle cx="6" cy="6" r="5" stroke="#f5f4f0" stroke-width="1"/>
+        </svg>
+      </div>
+      <span class="brand-name">selfspace</span>
+    </div>
+
+    <!-- Nav links -->
+    <nav class="sidebar-nav">
+
+      {% if request.user.is_authenticated %}
+
+        <a href="{% url 'mainapp:home' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+          <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="1" width="6" height="6" rx="1.5"/>
+            <rect x="9" y="1" width="6" height="6" rx="1.5"/>
+            <rect x="1" y="9" width="6" height="6" rx="1.5"/>
+            <rect x="9" y="9" width="6" height="6" rx="1.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <span class="nav-section-label">Productivity</span>
+
+        <a href="{% url 'mainapp:weekly_review' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'weekly_review' %}active{% endif %}">
+          <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="2" width="14" height="13" rx="2"/>
+            <path d="M1 6h14M5 2v2M11 2v2"/>
+          </svg>
+          Weekly Review
+        </a>
+
+        <span class="nav-section-label">Wellbeing</span>
+
+        <a href="{% url 'mainapp:habit_analytics' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'habit_analytics' %}active{% endif %}">
+          <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 13 L4 8 L7 10 L10 5 L13 7 L15 3"/>
+          </svg>
+          Habit Analytics
+        </a>
+
+      {% else %}
+
+        <span class="nav-section-label">Get started</span>
+
+        <a href="{% url 'mainapp:login' %}" class="nav-link">
+          <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l4-4-4-4M14 8H6"/>
+          </svg>
+          Login
+        </a>
+
+        <a href="{% url 'mainapp:register' %}" class="nav-link">
+          <svg width="15" height="15" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="5" r="3"/>
+            <path d="M2 14c0-3 2.5-5 6-5s6 2 6 5"/>
+            <path d="M12 2v4M10 4h4"/>
+          </svg>
+          Register
+        </a>
+
+      {% endif %}
+
+    </nav>
+
+    <!-- Footer: user info + logout -->
+    <div class="sidebar-footer">
+      {% if request.user.is_authenticated %}
+        <div class="user-row">
+          <div class="user-avatar">{{ request.user.username|slice:":1" }}</div>
+          <span class="user-name">{{ request.user.username }}</span>
+        </div>
+        <a href="{% url 'mainapp:logout' %}" class="logout-link">
+          <svg width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3M6 11l-4-3 4-3M2 8h8"/>
+          </svg>
+          Sign out
+        </a>
+      {% endif %}
+    </div>
+
+  </aside>
+
+  <!-- ── MOBILE TOPBAR ── -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-dot">
+        <svg width="10" height="10" fill="none" viewBox="0 0 12 12">
+          <circle cx="6" cy="6" r="2.5" fill="#f5f4f0"/>
+          <circle cx="6" cy="6" r="5" stroke="#f5f4f0" stroke-width="1"/>
+        </svg>
+      </div>
+      <span style="font-size:13px;font-weight:500;letter-spacing:0.06em;color:#1a1a1a;">selfspace</span>
+    </div>
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Open menu">
+      <div class="hamburger-lines">
+        <span></span><span></span><span></span>
+      </div>
+    </button>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <div class="main-content">
+
+    <!-- Flash messages -->
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for message in messages %}
+          <div class="flash {{ message.tags }}">
+            {% if message.tags == 'success' %}
+              <svg width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="#3a6e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><polyline points="5,8 7,10 11,6"/></svg>
+            {% elif message.tags == 'error' %}
+              <svg width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="#a03825" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><line x1="8" y1="5" x2="8" y2="8"/><circle cx="8" cy="11" r="0.5" fill="#a03825"/></svg>
+            {% else %}
+              <svg width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><line x1="8" y1="7" x2="8" y2="11"/><circle cx="8" cy="5" r="0.5" fill="currentColor"/></svg>
+            {% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Page content -->
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const s = document.getElementById('sidebar');
+      const o = document.getElementById('overlay');
+      const open = s.classList.toggle('open');
+      o.classList.toggle('visible', open);
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('visible');
+    }
+    // Mark active link
+    (function() {
+      const path = window.location.pathname;
+      document.querySelectorAll('.nav-link').forEach(a => {
+        if (a.getAttribute('href') === path) a.classList.add('active');
+      });
+    })();
+  </script>
+
+</body>
+</html>

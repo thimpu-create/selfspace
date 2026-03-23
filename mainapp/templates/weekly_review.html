@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+  .review-root { font-family: 'DM Sans', sans-serif; padding: 40px 24px 80px; max-width: 680px; margin: 0 auto; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .fu { animation: fadeUp 0.5s ease both; }
+
+  /* HEADER */
+  .review-title { font-family: 'Lora', serif; font-size: 1.9rem; font-weight: 500; color: #1a1a1a; line-height: 1.2; }
+  .review-title em { font-style: italic; font-weight: 400; color: #6b6860; }
+  .review-range { font-size: 12px; color: #b0ada5; margin-top: 7px; letter-spacing: 0.03em; }
+
+  /* CARD */
+  .card { background: #fff; border: 1px solid #e2dfd8; border-radius: 14px; padding: 22px; }
+
+  /* INSIGHTS */
+  .insight-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 10px 14px; border-radius: 9px;
+    background: #fffbec; border: 1px solid #f0dea0;
+    font-size: 13px; color: #6b5820; line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .insight-icon { flex-shrink: 0; margin-top: 1px; font-size: 13px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+  .sec-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #b0ada5; font-weight: 500; margin-bottom: 6px; }
+  .stat-value { font-family: 'Lora', serif; font-size: 1.8rem; font-weight: 500; color: #1a1a1a; line-height: 1; margin-bottom: 5px; }
+  .stat-hint { font-size: 11px; color: #c8c5bc; font-style: italic; }
+
+  /* DIVIDER */
+  .soft-divider { height: 1px; background: #f0ede8; margin: 24px 0; }
+
+  /* REFLECTION */
+  .reflect-intro {
+    font-size: 12.5px; color: #b0ada5; font-style: italic; margin-bottom: 22px; line-height: 1.6;
+    padding-left: 12px; border-left: 2px solid #e2dfd8;
+  }
+
+  .field-wrap { margin-bottom: 20px; }
+  .field-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em;
+    color: #b0ada5; font-weight: 500; margin-bottom: 8px; display: block;
+  }
+  .field-sub { font-size: 11.5px; color: #c8c5bc; margin-bottom: 7px; font-style: italic; }
+  .reflect-textarea {
+    width: 100%; border: none; border-bottom: 1px solid #e2dfd8;
+    outline: none; background: transparent; resize: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: #1a1a1a;
+    line-height: 1.7; padding: 4px 0 10px; display: block;
+    transition: border-color 0.2s;
+  }
+  .reflect-textarea:focus { border-color: #1a1a1a; }
+  .reflect-textarea::placeholder { color: #d1cfc9; }
+
+  /* SAVE */
+  .form-footer { display: flex; align-items: center; justify-content: flex-end; padding-top: 6px; }
+  .save-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    color: #f5f4f0; background: #1a1a1a; border: none; border-radius: 8px;
+    padding: 9px 20px; cursor: pointer; letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .save-btn:hover { background: #333; transform: translateY(-1px); }
+  .save-btn:active { transform: translateY(0); }
+</style>
+
+<div class="review-root">
+
+  <!-- Header -->
+  <div class="fu" style="animation-delay:0.04s; margin-bottom:28px;">
+    <h1 class="review-title">Weekly<br/><em>review.</em></h1>
+    <p class="review-range">{{ week_start }} → {{ week_end }}</p>
+  </div>
+
+  <!-- Insights -->
+  {% if insights %}
+    <div class="fu" style="animation-delay:0.10s; margin-bottom:22px;">
+      {% for insight in insights %}
+        <div class="insight-item">
+          <span class="insight-icon">◇</span>
+          {{ insight }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+    <!-- 🔥 PREVIOUS WEEK -->
+
+    {% if previous_review %}
+
+    <div class="muted-block fu" style="margin-bottom:20px;">
+            <p class="sec-label">Last week you said</p>
+
+        {% if previous_review.went_well %}
+        <p class="text-sm mb-2"><strong>Went well:</strong> {{ previous_review.went_well }}</p>
+        {% endif %}
+
+        {% if previous_review.didnt_go_well %}
+        <p class="text-sm mb-2"><strong>Struggled with:</strong> {{ previous_review.didnt_go_well }}</p>
+        {% endif %}
+
+        {% if previous_review.improve_next %}
+        <p class="text-sm text-gray-600">
+            <strong>Planned to improve:</strong> {{ previous_review.improve_next }}
+        </p>
+        {% endif %}
+
+    </div>
+  {% endif %}
+
+  <!-- Stats -->
+  <div class="stats-grid fu" style="animation-delay:0.14s;">
+    <div class="card">
+      <p class="sec-label">Tasks completed</p>
+      <p class="stat-value">{{ review.tasks_completed }}<span style="font-size:1rem;color:#c8c5bc;">/{{ review.tasks_total }}</span></p>
+      <p class="stat-hint">Completion matters more than volume</p>
+    </div>
+    <div class="card">
+      <p class="sec-label">Habit consistency</p>
+      <p class="stat-value">{{ review.habit_completion_rate }}<span style="font-size:1rem;color:#c8c5bc;">%</span></p>
+      <p class="stat-hint">Small actions, repeated daily</p>
+    </div>
+  </div>
+
+    <!-- MISSED TASKS -->
+
+    {% if missed_tasks %}
+
+    <div class="card fu" style="animation-delay:0.18s; margin-bottom:18px;">
+        <p class="sec-label">Missed tasks</p>
+    <div style="margin-top:8px;">
+    {% for task in missed_tasks %}
+        <div style="font-size:13px; color:#6b6860; margin-bottom:6px;">
+        • {{ task.title }}
+        </div>
+    {% endfor %}
+    </div>
+
+    <p class="stat-hint" style="margin-top:10px;">
+    These tasks were planned but not completed
+    </p>
+
+    </div>
+    {% endif %}
+
+
+  <div class="soft-divider fu" style="animation-delay:0.18s;"></div>
+
+  <!-- Reflection Form -->
+  <div class="card fu" style="animation-delay:0.22s;">
+    <p class="reflect-intro">Reflect honestly — this is for you, not perfection.</p>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <!-- Went well -->
+      <div class="field-wrap">
+        <label class="field-label">What went well?</label>
+        <p class="field-sub">Tasks completed, habits kept, moments of focus</p>
+        <textarea name="went_well" rows="3" class="reflect-textarea"
+          placeholder="This week I managed to...">{{ review.went_well }}</textarea>
+      </div>
+
+      <!-- Didn't go well -->
+      <div class="field-wrap">
+        <label class="field-label">What didn't go well?</label>
+        <p class="field-sub">Missed tasks, distractions, energy drains</p>
+        <textarea name="didnt_go_well" rows="3" class="reflect-textarea"
+          placeholder="I struggled with...">{{ review.didnt_go_well }}</textarea>
+      </div>
+
+      <!-- Improve -->
+      <div class="field-wrap" style="margin-bottom:8px;">
+        <label class="field-label">What will you improve?</label>
+        <p class="field-sub">Be specific — one or two things, not everything</p>
+        <textarea name="improve_next" rows="3" class="reflect-textarea"
+          placeholder="Next week I will...">{{ review.improve_next }}</textarea>
+      </div>
+
+      <div class="form-footer">
+        <button type="submit" class="save-btn">Save reflection →</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}
